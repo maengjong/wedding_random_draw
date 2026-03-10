@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>랜덤 번호뽑기</title>
+    <meta name="theme-color" content="#FFF0F5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700;900&family=Playfair+Display:wght@400;700;900&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --rose: #D4849F;
+            --rose-dark: #C06B84;
+            --rose-light: #F2D0DC;
+            --blue: #7BA7C9;
+            --blue-dark: #5A8BAD;
+            --blue-light: #C8DFF0;
+            --gold: #C9A96E;
+            --gold-light: #E8D5A3;
+            --cream: #FFF8F0;
+            --blush: #FFF0F5;
+            --text-dark: #4A3040;
+            --text-muted: #9B8A93;
+        }
+
+        body {
+            font-family: 'Noto Serif KR', serif;
+            background: linear-gradient(160deg, var(--blush) 0%, var(--cream) 50%, #FFF5EE 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .petal {
+            position: absolute;
+            opacity: 0;
+            animation: petalFall linear infinite;
+        }
+
+        @keyframes petalFall {
+            0% { transform: translateY(-5vh) rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(105vh) rotate(360deg) translateX(80px); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px 60px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .header-deco {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+            opacity: 0.6;
+            letter-spacing: 12px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', 'Noto Serif KR', serif;
+            font-size: 2.6rem;
+            font-weight: 900;
+            color: var(--rose-dark);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+        }
+
+        .header .line-deco {
+            width: 80px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            margin: 12px auto 0;
+        }
+
+        .screen {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeInUp 0.6s ease;
+        }
+        .screen.active { display: flex; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Setup Card */
+        .setup-card {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(212, 132, 159, 0.2);
+            border-radius: 24px;
+            padding: 44px 36px;
+            width: 100%;
+            max-width: 480px;
+            backdrop-filter: blur(20px);
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(212, 132, 159, 0.1);
+        }
+
+        .setup-card h2 {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+            font-weight: 700;
+            color: var(--rose-dark);
+        }
+
+        .setup-card .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            font-size: 0.85rem;
+            font-weight: 300;
+        }
+
+        /* Side inputs row */
+        .side-inputs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .side-box {
+            flex: 1;
+            padding: 20px 14px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .side-box.groom {
+            background: rgba(123, 167, 201, 0.08);
+            border: 1.5px solid var(--blue-light);
+        }
+
+        .side-box.bride {
+            background: rgba(212, 132, 159, 0.08);
+            border: 1.5px solid var(--rose-light);
+        }
+
+        .side-box .side-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .side-box.groom .side-label { color: var(--blue-dark); }
+        .side-box.bride .side-label { color: var(--rose-dark); }
+
+        .side-box .side-icon {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+
+        .side-input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            color: var(--text-dark);
+            font-size: 1.3rem;
+            font-family: 'Noto Serif KR', serif;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .side-box.groom .side-input {
+            border: 2px solid var(--blue-light);
+        }
+        .side-box.groom .side-input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 20px rgba(123, 167, 201, 0.2);
+        }
+
+        .side-box.bride .side-input {
+            border: 2px solid var(--rose-light);
+        }
+        .side-box.bride .side-input:focus {
+            border-color: var(--rose);
+            box-shadow: 0 0 20px rgba(212, 132, 159, 0.2);
+        }
+
+        .side-input::placeholder {
+            color: rgba(155, 138, 147, 0.35);
+            font-weight: 300;
+            font-size: 0.9rem;
+        }
+
+        .total-display {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .total-display strong {
+            color: var(--gold);
+            font-size: 1.1rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            text-align: left;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .number-input {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(255, 240, 245, 0.5);
+            border: 2px solid var(--rose-light);
+            border-radius: 14px;
+            color: var(--text-dark);
+            font-size: 1.3rem;
+            font-family: 'Noto Serif KR', serif;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .number-input:focus {
+            border-color: var(--rose);
+            background: rgba(255, 240, 245, 0.8);
+            box-shadow: 0 0 24px rgba(212, 132, 159, 0.15);
+        }
+
+        .number-input::placeholder {
+            color: rgba(155, 138, 147, 0.4);
+            font-weight: 300;
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 7px 18px;
+            background: transparent;
+            border: 1px solid var(--rose-light);
+            border-radius: 20px;
+            color: var(--rose);
+            font-size: 0.8rem;
+            font-family: 'Noto Serif KR', serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .preset-btn:hover {
+            background: var(--rose-light);
+            color: var(--rose-dark);
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            width: 60%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--rose-light), transparent);
+            margin: 4px auto 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 15px 44px;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+            color: white;
+            box-shadow: 0 8px 28px rgba(212, 132, 159, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 36px rgba(212, 132, 159, 0.45);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid rgba(155, 138, 147, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 132, 159, 0.08);
+            color: var(--rose-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--rose);
+            border: 1px solid var(--rose-light);
+        }
+
+        .btn-danger:hover {
+            background: var(--rose-light);
+            color: var(--rose-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm { padding: 10px 22px; font-size: 0.85rem; }
+
+        /* Draw Screen */
+        .draw-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+            max-width: 540px;
+            margin-bottom: 16px;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            border: 1px solid rgba(212, 132, 159, 0.12);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .status-item { text-align: center; }
+
+        .status-item .label {
+            font-size: 0.6rem;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+            letter-spacing: 1px;
+        }
+
+        .status-item .value { font-size: 1.2rem; font-weight: 900; }
+        .status-item .value.v-groom { color: var(--blue); }
+        .status-item .value.v-bride { color: var(--rose); }
+        .status-item .value.v-drawn { color: var(--gold); }
+        .status-item .value.v-total { color: var(--text-muted); }
+
+        .progress-bar {
+            width: 100%;
+            max-width: 540px;
+            height: 4px;
+            background: rgba(212, 132, 159, 0.1);
+            border-radius: 2px;
+            margin-bottom: 28px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue-light), var(--rose), var(--gold));
+            border-radius: 2px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Draw Button */
+        .draw-btn-area {
+            margin: 12px 0 20px;
+            text-align: center;
+        }
+
+        .draw-btn {
+            padding: 18px 56px;
+            border: none;
+            border-radius: 40px;
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--rose), var(--rose-dark));
+            color: white;
+            box-shadow: 0 10px 36px rgba(212, 132, 159, 0.4);
+            transition: all 0.3s ease;
+            animation: btnGlow 2.5s ease-in-out infinite;
+            letter-spacing: 3px;
+        }
+
+        .draw-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 14px 44px rgba(212, 132, 159, 0.5);
+        }
+
+        .draw-btn:active { transform: translateY(-1px) scale(0.98); }
+
+        .draw-btn:disabled {
+            background: rgba(155, 138, 147, 0.15);
+            box-shadow: none;
+            animation: none;
+            cursor: default;
+            color: var(--text-muted);
+        }
+
+        @keyframes btnGlow {
+            0%, 100% { box-shadow: 0 10px 36px rgba(212, 132, 159, 0.4); }
+            50% { box-shadow: 0 10px 50px rgba(212, 132, 159, 0.6); }
+        }
+
+        .draw-instruction {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 28px;
+            font-weight: 300;
+            animation: fadeInOut 2.5s ease-in-out infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        /* Result Cards */
+        .result-area {
+            width: 100%;
+            max-width: 600px;
+            min-height: 80px;
+            margin-bottom: 20px;
+        }
+
+        .result-round {
+            margin-bottom: 16px;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .round-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 400;
+        }
+
+        .round-label .round-num {
+            background: rgba(212, 132, 159, 0.12);
+            color: var(--rose-dark);
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .round-label .line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(212, 132, 159, 0.15), transparent);
+        }
+
+        .result-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .result-card {
+            width: 90px;
+            height: 110px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            opacity: 0;
+            transform: scale(0) rotateY(180deg);
+            animation: cardReveal 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .result-card .card-side {
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .result-card .card-num {
+            font-size: 1.8rem;
+            font-weight: 900;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .result-card.groom {
+            background: linear-gradient(145deg, #EAF2F8, #D4E6F1);
+            border: 2px solid var(--blue-light);
+            box-shadow: 0 8px 24px rgba(123, 167, 201, 0.2);
+            color: var(--blue-dark);
+        }
+
+        .result-card.groom .card-side {
+            background: rgba(123, 167, 201, 0.15);
+            color: var(--blue-dark);
+        }
+
+        .result-card.bride {
+            background: linear-gradient(145deg, #FFF0F5, #FCE4EC);
+            border: 2px solid var(--rose-light);
+            box-shadow: 0 8px 24px rgba(212, 132, 159, 0.2);
+            color: var(--rose-dark);
+        }
+
+        .result-card.bride .card-side {
+            background: rgba(212, 132, 159, 0.15);
+            color: var(--rose-dark);
+        }
+
+        @keyframes cardReveal {
+            0% { opacity: 0; transform: scale(0) rotateY(180deg); }
+            60% { opacity: 1; transform: scale(1.08) rotateY(0deg); }
+            100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+        }
+
+        .result-card.spinning {
+            background: linear-gradient(145deg, var(--rose-light), var(--blush));
+            border: 2px solid var(--rose-light);
+            color: var(--rose);
+            opacity: 1;
+            transform: scale(1);
+            animation: cardSpin 0.6s ease-in-out infinite alternate;
+        }
+
+        .result-card.spinning .card-side { display: none; }
+        .result-card.spinning .card-num {
+            font-family: 'Noto Serif KR', serif;
+            font-size: 1.5rem;
+        }
+
+        @keyframes cardSpin {
+            0% { transform: rotateY(0deg) scale(0.96); }
+            100% { transform: rotateY(12deg) scale(1.04); }
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+        }
+
+        .section-title .line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(212, 132, 159, 0.2), transparent);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Confetti & Fireworks */
+        .confetti-container {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg) translateX(0); opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg) translateX(80px); opacity: 0; }
+        }
+
+        .firework-particle {
+            position: absolute;
+            border-radius: 50%;
+            animation: fireworkBurst ease-out forwards;
+        }
+
+        @keyframes fireworkBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        .sparkle {
+            position: absolute;
+            animation: sparkleAnim ease-out forwards;
+        }
+
+        @keyframes sparkleAnim {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        .burst-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 3px solid;
+            animation: ringExpand ease-out forwards;
+        }
+
+        @keyframes ringExpand {
+            0% { transform: scale(0); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+
+        /* Round history */
+        .round-history {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 20px;
+        }
+
+        .round-history-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 14px;
+            margin-bottom: 6px;
+            border: 1px solid rgba(212, 132, 159, 0.08);
+            animation: slideIn 0.3s ease;
+        }
+
+        .round-history-item .rh-round {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(212, 132, 159, 0.1);
+            color: var(--rose);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .round-history-item .rh-numbers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .rh-num {
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .rh-num.groom {
+            background: rgba(123, 167, 201, 0.12);
+            border: 1px solid rgba(123, 167, 201, 0.3);
+            color: var(--blue-dark);
+        }
+
+        .rh-num.bride {
+            background: rgba(212, 132, 159, 0.12);
+            border: 1px solid rgba(212, 132, 159, 0.3);
+            color: var(--rose-dark);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-16px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Draw count selector */
+        .draw-count-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            border: 1px solid rgba(212, 132, 159, 0.1);
+        }
+
+        .draw-count-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .draw-count-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dc-btn {
+            width: 38px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1.5px solid var(--rose-light);
+            background: transparent;
+            color: var(--rose);
+            font-family: 'Noto Serif KR', serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .dc-btn:hover {
+            background: rgba(212, 132, 159, 0.08);
+        }
+
+        .dc-btn.active {
+            background: var(--rose);
+            color: white;
+            border-color: var(--rose);
+            box-shadow: 0 4px 12px rgba(212, 132, 159, 0.3);
+        }
+
+        /* Toggle switch */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(255, 240, 245, 0.4);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-row .toggle-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            cursor: pointer;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(155, 138, 147, 0.25);
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: var(--rose);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(22px);
+        }
+
+        .shake { animation: shake 0.5s ease; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-3px); }
+            80% { transform: translateX(3px); }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 { font-size: 2rem; }
+            .header-deco { font-size: 1.4rem; }
+            .setup-card { padding: 28px 20px; }
+            .side-inputs { gap: 10px; }
+            .side-box { padding: 16px 10px; }
+            .result-card { width: 76px; height: 94px; border-radius: 12px; }
+            .result-card .card-num { font-size: 1.5rem; }
+            .draw-btn { padding: 14px 38px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation" id="bgAnimation"></div>
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-deco">* * *</div>
+            <h1>Lucky Draw</h1>
+            <p>랜덤 번호뽑기</p>
+            <div class="line-deco"></div>
+        </div>
+
+        <!-- Setup Screen -->
+        <div class="screen active" id="setupScreen">
+            <div class="setup-card">
+                <h2>인원 설정</h2>
+                <p class="subtitle">신랑측, 신부측 인원을 각각 입력하세요</p>
+
+                <div class="side-inputs">
+                    <div class="side-box groom">
+                        <div class="side-icon">&#x1F935;</div>
+                        <div class="side-label">신랑측</div>
+                        <input type="number" class="side-input" id="groomInput" placeholder="인원수" min="0" max="999">
+                    </div>
+                    <div class="side-box bride">
+                        <div class="side-icon">&#x1F470;</div>
+                        <div class="side-label">신부측</div>
+                        <input type="number" class="side-input" id="brideInput" placeholder="인원수" min="0" max="999">
+                    </div>
+                </div>
+
+                <div class="total-display" id="totalDisplay">
+                    총 인원: <strong>0</strong>명
+                </div>
+
+                <div class="toggle-row">
+                    <span class="toggle-label">인원수 숨기기</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="hideCountToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <button class="btn btn-primary" onclick="startDraw()">시작하기</button>
+            </div>
+        </div>
+
+        <!-- Draw Screen -->
+        <div class="screen" id="drawScreen">
+            <div class="draw-area">
+                <div class="status-bar">
+                    <div class="status-item" id="groomStatus">
+                        <div class="label">신랑 남은</div>
+                        <div class="value v-groom" id="groomRemain">0</div>
+                    </div>
+                    <div class="status-item" id="brideStatus">
+                        <div class="label">신부 남은</div>
+                        <div class="value v-bride" id="brideRemain">0</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="label">뽑은 수</div>
+                        <div class="value v-drawn" id="drawnCount">0</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="label">전체</div>
+                        <div class="value v-total" id="totalCount">0</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+
+                <div class="result-area" id="resultArea"></div>
+
+                <!-- Draw count selector -->
+                <div class="draw-count-bar">
+                    <span class="draw-count-label">뽑을 개수</span>
+                    <div class="draw-count-btns">
+                        <button class="dc-btn" onclick="changeDrawCount(1)" id="dc1">1</button>
+                        <button class="dc-btn" onclick="changeDrawCount(2)" id="dc2">2</button>
+                        <button class="dc-btn" onclick="changeDrawCount(3)" id="dc3">3</button>
+                        <button class="dc-btn" onclick="changeDrawCount(5)" id="dc5">5</button>
+                        <button class="dc-btn" onclick="changeDrawCount(10)" id="dc10">10</button>
+                    </div>
+                </div>
+
+                <div class="draw-btn-area">
+                    <button class="draw-btn" id="drawBtn" onclick="draw()">번호 뽑기</button>
+                </div>
+
+                <p class="draw-instruction" id="drawInstruction">버튼을 클릭하거나 스페이스바를 눌러 번호를 뽑으세요</p>
+
+                <div class="round-history" id="roundHistory" style="display: none;">
+                    <div class="section-title">
+                        <span>뽑기 기록</span>
+                        <div class="line"></div>
+                    </div>
+                    <div id="roundHistoryList"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary btn-sm" onclick="resetDraw()">리셋</button>
+                    <button class="btn btn-danger btn-sm" onclick="backToSetup()">처음으로</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let groomCount = 0;
+        let brideCount = 0;
+        let totalNumbers = 0;
+        let drawCount = 1;
+        let remaining = []; // [{side: 'groom'|'bride', num: N}]
+        let drawn = [];
+        let rounds = [];
+        let isSpinning = false;
+        let hideCount = false;
+
+        // Update total display in setup
+        function updateTotalDisplay() {
+            const g = parseInt(document.getElementById('groomInput').value) || 0;
+            const b = parseInt(document.getElementById('brideInput').value) || 0;
+            document.getElementById('totalDisplay').innerHTML = `총 인원: <strong>${g + b}</strong>명`;
+        }
+
+        document.getElementById('groomInput').addEventListener('input', updateTotalDisplay);
+        document.getElementById('brideInput').addEventListener('input', updateTotalDisplay);
+
+        function initBackground() {
+            const bg = document.getElementById('bgAnimation');
+            const petalColors = [
+                'radial-gradient(ellipse, rgba(242,208,220,0.8), rgba(212,132,159,0.3))',
+                'radial-gradient(ellipse, rgba(255,228,225,0.8), rgba(255,192,203,0.3))',
+                'radial-gradient(ellipse, rgba(232,213,163,0.6), rgba(201,169,110,0.2))',
+                'radial-gradient(ellipse, rgba(200,223,240,0.6), rgba(123,167,201,0.2))',
+                'radial-gradient(ellipse, rgba(255,240,245,0.9), rgba(242,208,220,0.4))'
+            ];
+            for (let i = 0; i < 20; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                const w = Math.random() * 16 + 8;
+                const h = w * (0.6 + Math.random() * 0.4);
+                petal.style.width = w + 'px';
+                petal.style.height = h + 'px';
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.background = petalColors[Math.floor(Math.random() * petalColors.length)];
+                petal.style.borderRadius = '50% 0 50% 50%';
+                petal.style.animationDuration = (Math.random() * 12 + 8) + 's';
+                petal.style.animationDelay = (Math.random() * 12) + 's';
+                bg.appendChild(petal);
+            }
+        }
+
+        function createFirework(container, x, y) {
+            const colors = ['#D4849F', '#F2D0DC', '#7BA7C9', '#C8DFF0', '#C9A96E', '#FFB6C1', '#FFD700', '#FFC0CB'];
+            const particleCount = 30 + Math.floor(Math.random() * 20);
+            for (let i = 0; i < particleCount; i++) {
+                const p = document.createElement('div');
+                p.className = 'firework-particle';
+                const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.5;
+                const distance = 60 + Math.random() * 120;
+                p.style.setProperty('--tx', (Math.cos(angle) * distance) + 'px');
+                p.style.setProperty('--ty', (Math.sin(angle) * distance) + 'px');
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                const size = Math.random() * 6 + 3;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                p.style.background = colors[Math.floor(Math.random() * colors.length)];
+                p.style.animationDuration = (0.6 + Math.random() * 0.8) + 's';
+                p.style.animationDelay = (Math.random() * 0.1) + 's';
+                p.style.boxShadow = `0 0 ${size + 2}px ${p.style.background}`;
+                container.appendChild(p);
+                setTimeout(() => p.remove(), 2000);
+            }
+            const ring = document.createElement('div');
+            ring.className = 'burst-ring';
+            const rs = 100 + Math.random() * 80;
+            ring.style.width = rs + 'px'; ring.style.height = rs + 'px';
+            ring.style.left = (x - rs/2) + 'px'; ring.style.top = (y - rs/2) + 'px';
+            ring.style.borderColor = colors[Math.floor(Math.random() * colors.length)];
+            ring.style.animationDuration = '0.8s';
+            container.appendChild(ring);
+            setTimeout(() => ring.remove(), 1000);
+        }
+
+        function createSparkle(container, x, y) {
+            const colors = ['#FFD700', '#FFC0CB', '#E8D5A3', '#FFFFFF'];
+            const s = document.createElement('div');
+            s.className = 'sparkle';
+            s.style.left = x + 'px'; s.style.top = y + 'px';
+            const size = 12 + Math.random() * 16;
+            s.style.width = size + 'px'; s.style.height = size + 'px';
+            const c = colors[Math.floor(Math.random() * colors.length)];
+            s.style.background = `radial-gradient(circle, ${c} 0%, transparent 70%)`;
+            s.style.boxShadow = `0 0 ${size}px ${c}`;
+            s.style.animationDuration = (0.5 + Math.random() * 0.5) + 's';
+            s.style.animationDelay = (Math.random() * 0.3) + 's';
+            container.appendChild(s);
+            setTimeout(() => s.remove(), 1500);
+        }
+
+        function launchConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const w = window.innerWidth, h = window.innerHeight;
+            const burstCount = 3 + Math.floor(Math.random() * 3);
+            for (let b = 0; b < burstCount; b++) {
+                setTimeout(() => {
+                    createFirework(container, w*0.15 + Math.random()*w*0.7, h*0.1 + Math.random()*h*0.4);
+                }, b * 300);
+            }
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => createSparkle(container, Math.random()*w, Math.random()*h*0.6), Math.random()*1200);
+            }
+            const pc = ['rgba(212,132,159,0.7)','rgba(242,208,220,0.85)','rgba(123,167,201,0.5)','rgba(200,223,240,0.7)','rgba(201,169,110,0.65)','rgba(255,215,0,0.5)','rgba(255,228,225,0.8)'];
+            for (let i = 0; i < 70; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random()*100 + '%';
+                piece.style.top = '-10px';
+                piece.style.background = pc[Math.floor(Math.random()*pc.length)];
+                piece.style.animationDuration = (Math.random()*3+2.5) + 's';
+                piece.style.animationDelay = (Math.random()*1.5) + 's';
+                if (Math.random()>0.3) {
+                    const sz = Math.random()*14+6;
+                    piece.style.width = sz+'px'; piece.style.height = (sz*0.65)+'px';
+                    piece.style.borderRadius = '50% 0 50% 50%';
+                } else {
+                    const sz = Math.random()*8+4;
+                    piece.style.width = sz+'px'; piece.style.height = sz+'px';
+                    piece.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+                }
+                container.appendChild(piece);
+                setTimeout(() => piece.remove(), 6000);
+            }
+        }
+
+        function changeDrawCount(num) {
+            drawCount = num;
+            document.querySelectorAll('.dc-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById('dc' + num);
+            if (btn) btn.classList.add('active');
+
+            const drawBtn = document.getElementById('drawBtn');
+            if (!drawBtn.disabled) {
+                const nextDraw = Math.min(drawCount, remaining.length);
+                drawBtn.textContent = nextDraw > 1 ? `${nextDraw}개 뽑기` : '번호 뽑기';
+            }
+        }
+
+        function buildPool() {
+            const pool = [];
+            for (let i = 1; i <= groomCount; i++) pool.push({ side: 'groom', num: i });
+            for (let i = 1; i <= brideCount; i++) pool.push({ side: 'bride', num: i });
+            return pool;
+        }
+
+        function startDraw() {
+            const gVal = parseInt(document.getElementById('groomInput').value);
+            const bVal = parseInt(document.getElementById('brideInput').value);
+
+            if ((!gVal && !bVal) || (gVal || 0) + (bVal || 0) < 2) {
+                document.getElementById('groomInput').classList.add('shake');
+                document.getElementById('brideInput').classList.add('shake');
+                setTimeout(() => {
+                    document.getElementById('groomInput').classList.remove('shake');
+                    document.getElementById('brideInput').classList.remove('shake');
+                }, 500);
+                return;
+            }
+
+            groomCount = gVal || 0;
+            brideCount = bVal || 0;
+            totalNumbers = groomCount + brideCount;
+
+            drawCount = 1;
+            hideCount = document.getElementById('hideCountToggle').checked;
+            remaining = buildPool();
+            drawn = [];
+            rounds = [];
+
+            document.getElementById('setupScreen').classList.remove('active');
+            document.getElementById('drawScreen').classList.add('active');
+
+            // Hide/show groom & bride counts
+            document.getElementById('groomStatus').style.display = hideCount ? 'none' : '';
+            document.getElementById('brideStatus').style.display = hideCount ? 'none' : '';
+            document.getElementById('resultArea').innerHTML = '';
+            document.getElementById('roundHistory').style.display = 'none';
+            document.getElementById('roundHistoryList').innerHTML = '';
+
+            const btn = document.getElementById('drawBtn');
+            btn.disabled = false;
+            btn.textContent = '번호 뽑기';
+
+            // Init draw count buttons
+            changeDrawCount(1);
+
+            const inst = document.getElementById('drawInstruction');
+            inst.style.display = '';
+            inst.textContent = '버튼을 클릭하거나 스페이스바를 눌러 번호를 뽑으세요';
+            inst.style.animation = '';
+            inst.style.opacity = '';
+
+            updateUI();
+        }
+
+        function draw() {
+            if (isSpinning || remaining.length === 0) return;
+            isSpinning = true;
+
+            const btn = document.getElementById('drawBtn');
+            const instruction = document.getElementById('drawInstruction');
+            const resultArea = document.getElementById('resultArea');
+
+            btn.disabled = true;
+            instruction.style.display = 'none';
+
+            const actualDraw = Math.min(drawCount, remaining.length);
+
+            resultArea.innerHTML = '';
+            const roundDiv = document.createElement('div');
+            roundDiv.className = 'result-round';
+
+            const label = document.createElement('div');
+            label.className = 'round-label';
+            label.innerHTML = `<span class="round-num">${rounds.length + 1}회차</span><div class="line"></div>`;
+            roundDiv.appendChild(label);
+
+            const cardsContainer = document.createElement('div');
+            cardsContainer.className = 'result-cards';
+
+            for (let i = 0; i < actualDraw; i++) {
+                const card = document.createElement('div');
+                card.className = 'result-card spinning';
+                card.innerHTML = '<span class="card-side"></span><span class="card-num">?</span>';
+                cardsContainer.appendChild(card);
+            }
+            roundDiv.appendChild(cardsContainer);
+            resultArea.appendChild(roundDiv);
+
+            // 비율 기반 뽑기: 신랑/신부 남은 비율대로 뽑기
+            const picked = [];
+            const groomRemain = remaining.filter(r => r.side === 'groom');
+            const brideRemain = remaining.filter(r => r.side === 'bride');
+            const total = remaining.length;
+            let groomPick = Math.round(actualDraw * (groomRemain.length / total));
+            let bridePick = actualDraw - groomPick;
+            // 남은 수보다 많이 뽑으려 하면 조정
+            if (groomPick > groomRemain.length) { groomPick = groomRemain.length; bridePick = actualDraw - groomPick; }
+            if (bridePick > brideRemain.length) { bridePick = brideRemain.length; groomPick = actualDraw - bridePick; }
+
+            // 신랑 뽑기
+            const groomPool = remaining.filter(r => r.side === 'groom');
+            for (let i = 0; i < groomPick; i++) {
+                const idx = Math.floor(Math.random() * groomPool.length);
+                picked.push(groomPool[idx]);
+                remaining.splice(remaining.indexOf(groomPool[idx]), 1);
+                groomPool.splice(idx, 1);
+            }
+            // 신부 뽑기
+            const bridePool = remaining.filter(r => r.side === 'bride');
+            for (let i = 0; i < bridePick; i++) {
+                const idx = Math.floor(Math.random() * bridePool.length);
+                picked.push(bridePool[idx]);
+                remaining.splice(remaining.indexOf(bridePool[idx]), 1);
+                bridePool.splice(idx, 1);
+            }
+
+            // Sort: groom first, then bride, each by number
+            picked.sort((a, b) => {
+                if (a.side !== b.side) return a.side === 'groom' ? -1 : 1;
+                return a.num - b.num;
+            });
+
+            drawn.push(...picked);
+            rounds.push(picked);
+
+            const cards = cardsContainer.querySelectorAll('.result-card');
+            const stagger = Math.min(300, 1500 / actualDraw);
+
+            picked.forEach((item, i) => {
+                setTimeout(() => {
+                    const sideLabel = item.side === 'groom' ? '신랑' : '신부';
+                    cards[i].className = `result-card ${item.side}`;
+                    cards[i].innerHTML = `<span class="card-side">${sideLabel}</span><span class="card-num">${item.num}</span>`;
+                    cards[i].style.animationDelay = '0s';
+                }, 600 + i * stagger);
+            });
+
+            const totalRevealTime = 600 + (actualDraw - 1) * stagger + 600;
+            setTimeout(() => {
+                launchConfetti();
+                updateUI();
+                renderRoundHistory();
+
+                setTimeout(() => {
+                    isSpinning = false;
+                    if (remaining.length > 0) {
+                        btn.disabled = false;
+                        const nextDraw = Math.min(drawCount, remaining.length);
+                        btn.textContent = nextDraw > 1 ? `${nextDraw}개 뽑기` : '번호 뽑기';
+                        instruction.style.display = '';
+                        if (hideCount) {
+                            instruction.textContent = `남은 번호: ${remaining.length}명`;
+                        } else {
+                            const gRemain = remaining.filter(r => r.side === 'groom').length;
+                            const bRemain = remaining.filter(r => r.side === 'bride').length;
+                            instruction.textContent = `남은 번호: 신랑 ${gRemain}명 / 신부 ${bRemain}명`;
+                        }
+                    } else {
+                        btn.disabled = true;
+                        btn.textContent = '완료';
+                        instruction.style.display = '';
+                        instruction.textContent = '모든 번호를 뽑았습니다';
+                        instruction.style.animation = 'none';
+                        instruction.style.opacity = '1';
+                    }
+                }, 500);
+            }, totalRevealTime);
+        }
+
+        function updateUI() {
+            const gRemain = remaining.filter(r => r.side === 'groom').length;
+            const bRemain = remaining.filter(r => r.side === 'bride').length;
+            document.getElementById('groomRemain').textContent = gRemain;
+            document.getElementById('brideRemain').textContent = bRemain;
+            document.getElementById('drawnCount').textContent = drawn.length;
+            document.getElementById('totalCount').textContent = totalNumbers;
+            document.getElementById('progressFill').style.width = (drawn.length / totalNumbers * 100) + '%';
+        }
+
+        function renderRoundHistory() {
+            const container = document.getElementById('roundHistory');
+            const list = document.getElementById('roundHistoryList');
+            if (rounds.length === 0) { container.style.display = 'none'; return; }
+
+            container.style.display = '';
+            list.innerHTML = '';
+            rounds.forEach((round, idx) => {
+                const item = document.createElement('div');
+                item.className = 'round-history-item';
+                if (idx !== rounds.length - 1) item.style.animation = 'none';
+                const numsHtml = round.map(r => {
+                    const label = r.side === 'groom' ? '신랑' : '신부';
+                    return `<span class="rh-num ${r.side}">${label}${r.num}</span>`;
+                }).join('');
+                item.innerHTML = `<div class="rh-round">${idx + 1}</div><div class="rh-numbers">${numsHtml}</div>`;
+                list.appendChild(item);
+            });
+        }
+
+        function resetDraw() {
+            remaining = buildPool();
+            drawn = []; rounds = []; isSpinning = false;
+            document.getElementById('resultArea').innerHTML = '';
+            document.getElementById('roundHistory').style.display = 'none';
+            document.getElementById('roundHistoryList').innerHTML = '';
+
+            const btn = document.getElementById('drawBtn');
+            btn.disabled = false;
+            btn.textContent = drawCount > 1 ? `${drawCount}개 뽑기` : '번호 뽑기';
+
+            const inst = document.getElementById('drawInstruction');
+            inst.style.display = '';
+            inst.textContent = '버튼을 클릭하거나 스페이스바를 눌러 번호를 뽑으세요';
+            inst.style.animation = '';
+            inst.style.opacity = '';
+            updateUI();
+        }
+
+        function backToSetup() {
+            document.getElementById('drawScreen').classList.remove('active');
+            document.getElementById('setupScreen').classList.add('active');
+            resetDraw();
+        }
+
+        document.getElementById('groomInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') document.getElementById('brideInput').focus();
+        });
+        document.getElementById('brideInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') startDraw();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('drawScreen').classList.contains('active')) {
+                if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); draw(); }
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        initBackground();
+    </script>
+</body>
+</html>
